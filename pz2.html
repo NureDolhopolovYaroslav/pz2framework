@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f2f5;
+        }
+
+        .task {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+            .task h2 {
+                color: #1e3c72;
+                margin-top: 0;
+                border-left: 5px solid #e94560;
+                padding-left: 15px;
+            }
+
+        button {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px 0;
+        }
+
+            button:hover {
+                background: #c72a48;
+            }
+
+        input, select, textarea {
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        textarea {
+            width: 100%;
+            font-family: monospace;
+        }
+
+        .output {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .user-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            background: #fff;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .ca {
+            background: #ffd93d;
+            color: #333;
+        }
+
+        .regular {
+            background: #6bcb77;
+            color: white;
+        }
+
+        .other {
+            background: #9b9b9b;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background: #e9ecef;
+            cursor: pointer;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- надпис рівень 1 завдання 1 -->
+    <div class="task">
+        <h2>Рівень 1, завдання 1: Дані про себе</h2>
+        <button id="btnSelf">Завантажити дані про себе</button>
+        <div id="outputSelf" class="output">Натисніть кнопку</div>
+    </div>
+
+    <!-- надпис рівень 2 завдання 1 -->
+    <div class="task">
+        <h2>Рівень 2, завдання 1: Парсер JSON</h2>
+        <textarea id="jsonInput" rows="4" placeholder='Наприклад: {"name":"name","age":02,"hobby":["reading","coding"]}'></textarea><br>
+        <button id="btnParse">Розібрати JSON</button>
+        <div id="outputParse" class="output">Введіть JSON-рядок і натисніть кнопку</div>
+    </div>
+
+    <!-- надпис рівень 3 завдання 1 -->
+    <div class="task">
+        <h2>Рівень 3, завдання 1: Список користувачів (групи)</h2>
+        <button id="btnUsers">Завантажити користувачів</button>
+        <div id="outputUsers" class="output">Натисніть кнопку</div>
+    </div>
+
+    <!-- надпис рівень 4, доповнення до 3 рівня -->
+    <div class="task">
+        <h2>Рівень 4: Фільтрація + пошук + сортування</h2>
+        <div class="filters">
+            <input type="text" id="searchInput" placeholder="Пошук за ім'ям або email" style="flex:2">
+            <select id="groupFilter">
+                <option value="all">Всі групи</option>
+                <option value="CA">ЦА</option>
+                <option value="regular">Постійні клієнти</option>
+                <option value="other">Інші</option>
+            </select>
+            <button id="btnSort">Сортувати за ім'ям</button>
+            <button id="btnReset">Скинути</button>
+        </div>
+        <div id="outputFiltered" class="output">Спочатку завантажте користувачів вище</div>
+    </div>
+
+    <script>
+        // дані для рівня 1
+        const myData = {
+            name: "Нікіта Зінченко",
+            age: 50,
+            hobbies: ["Музика", "велоспорт"]
+        };
+
+        document.getElementById("btnSelf").onclick = function () {
+            Promise.resolve(myData)
+                .then(data => {
+                    const out = document.getElementById("outputSelf");
+                    out.innerHTML = "<h3>Результат:</h3>";
+                    const div = document.createElement("div");
+                    div.style.border = "1px solid #ccc";
+                    div.style.padding = "10px";
+                    div.style.borderRadius = "8px";
+                    div.innerHTML = `<strong>Ім'я:</strong> ${data.name}<br>
+                                         <strong>Вік:</strong> ${data.age}<br>
+                                         <strong>Хобі:</strong> ${data.hobbies.join(", ")}`;
+                    out.appendChild(div);
+                })
+                .catch(e => document.getElementById("outputSelf").innerHTML = "Помилка: " + e.message)
+                .finally(() => console.log("Завантаження даних про себе завершено"));
+        };
+
+        // Рівень 2 парсер JSON
+        function parseJsonAndDisplay(jsonStr) {
+            try {
+                const obj = JSON.parse(jsonStr);
+                function buildTree(val, level) {
+                    let indent = "&nbsp;&nbsp;".repeat(level);
+                    if (val === null) return indent + "null<br>";
+                    if (typeof val === "string") return indent + `"${val}"<br>`;
+                    if (typeof val === "number" || typeof val === "boolean") return indent + val + "<br>";
+                    if (Array.isArray(val)) {
+                        let res = indent + "[масив " + val.length + "]<br>";
+                        val.forEach((item, i) => {
+                            res += indent + "&nbsp;&nbsp;" + i + " → " + buildTree(item, level + 2);
+                        });
+                        return res;
+                    }
+                    if (typeof val === "object") {
+                        let res = indent + "{об'єкт}<br>";
+                        for (let [k, v] of Object.entries(val)) {
+                            res += indent + "&nbsp;&nbsp;" + k + " : " + buildTree(v, level + 2);
+                        }
+                        return res;
+                    }
+                    return indent + String(val) + "<br>";
+                }
+                document.getElementById("outputParse").innerHTML = "<h3>Дерево JSON:</h3><pre style='font-family:monospace;background:#f1f3f5;padding:10px'>" + buildTree(obj, 0) + "</pre>";
+            } catch (e) {
+                document.getElementById("outputParse").innerHTML = "<h3>Помилка:</h3><p style='color:red'>Недійсний JSON: " + e.message + "</p>";
+            }
+        }
+        document.getElementById("jsonInput").addEventListener("input", function () {
+            const jsonText = this.value;
+
+            if (jsonText.trim() === "") {
+                document.getElementById("outputParse").innerHTML = "Введіть JSON-рядок...";
+                return;
+            }
+
+            parseJsonAndDisplay(jsonText);
+        });
+
+        // Рівень 3 користувачі
+        let globalUsers = [];
+
+        const usersDB = [
+            { name: "Діана Таратуда", email: "taratuda@example.com", group: "regular" },
+            { name: "Нікіта Зінченко", email: "nikita@example.com", group: "regular" },
+            { name: "Ярослав Долгополов", email: "yarik@example.com", group: "other" },
+            { name: "Тарас Шевченко", email: "taras@example.com", group: "CA" }
+        ];
+
+        document.getElementById("btnUsers").onclick = function () {
+            Promise.resolve(usersDB)
+                .then(data => {
+                    globalUsers = data;
+                    const container = document.getElementById("outputUsers");
+                    container.innerHTML = "<h3>Список користувачів:</h3>";
+                    globalUsers.forEach(u => {
+                        let badge = u.group === "CA" ? '<span class="badge ca">ЦА</span>' : (u.group === "regular" ? '<span class="badge regular">Постійні клієнти</span>' : '<span class="badge other">Інші</span>');
+                        let div = document.createElement("div");
+                        div.className = "user-card";
+                        div.innerHTML = `<strong>${u.name}</strong><br>📧 ${u.email}<br>${badge}`;
+                        container.appendChild(div);
+                    });
+                    updateFilteredView();
+                })
+                .catch(e => document.getElementById("outputUsers").innerHTML = "Помилка: " + e.message)
+                .finally(() => console.log("Користувачі завантажені"));
+        };
+
+        // Рівень 4 фільтрація пошук сортування
+        let sortAsc = true;
+
+        function updateFilteredView() {
+            if (globalUsers.length === 0) {
+                document.getElementById("outputFiltered").innerHTML = "Спочатку завантажте користувачів кнопкою в блоці Рівень 3";
+                return;
+            }
+
+            let search = document.getElementById("searchInput").value.toLowerCase();
+            let group = document.getElementById("groupFilter").value;
+
+            let filtered = globalUsers.filter(u => {
+                let matchSearch = u.name.toLowerCase().includes(search) || u.email.toLowerCase().includes(search);
+                let matchGroup = group === "all" || u.group === group;
+                return matchSearch && matchGroup;
+            });
+
+            filtered.sort((a, b) => {
+                if (sortAsc) return a.name.localeCompare(b.name, "uk");
+                else return b.name.localeCompare(a.name, "uk");
+            });
+
+            // Таблиці
+            let html = `<h3>Знайдено: ${filtered.length} користувачів</h3>
+                        <table style="width:100%; border-collapse: collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="border: 1px solid #ddd; padding: 8px; background: #e9ecef; text-align: left;">Ім'я</th>
+                                    <th style="border: 1px solid #ddd; padding: 8px; background: #e9ecef; text-align: left;">Email</th>
+                                    <th style="border: 1px solid #ddd; padding: 8px; background: #e9ecef; text-align: left;">Група</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+
+            filtered.forEach(u => {
+                let badge = u.group === "CA" ? '<span class="badge ca">ЦА</span>' : (u.group === "regular" ? '<span class="badge regular">Постійні клієнти</span>' : '<span class="badge other">Інші</span>');
+                html += `<tr>
+                            <td style="border: 1px solid #ddd; padding: 8px;">${u.name}</td>
+                            <td style="border: 1px solid #ddd; padding: 8px;">${u.email}</td>
+                            <td style="border: 1px solid #ddd; padding: 8px;">${badge}</td>
+                         </tr>`;
+            });
+
+            html += `</tbody>
+                     </table>`;
+
+            document.getElementById("outputFiltered").innerHTML = html;
+        }
+
+        document.getElementById("searchInput").addEventListener("input", updateFilteredView);
+        document.getElementById("groupFilter").addEventListener("change", updateFilteredView);
+        document.getElementById("btnSort").onclick = function () {
+            sortAsc = !sortAsc;
+            updateFilteredView();
+        };
+        document.getElementById("btnReset").onclick = function () {
+            document.getElementById("searchInput").value = "";
+            document.getElementById("groupFilter").value = "all";
+            sortAsc = true;
+            updateFilteredView();
+        };
+    </script>
+</body>
+</html>
